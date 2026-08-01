@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cashiers — Staff register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2432;
+  --ink-soft:#5A6577;
+  --ink-faint:#98A2B3;
+  --paper:#EDF0F4;
+  --card:#FFFFFF;
+  --line:#DCE1E9;
+  --till:#2F6F62;
+  --till-deep:#22544A;
+  --amber:#B5820C;
+  --amber-wash:#FDF4DE;
+  --clay:#B23F28;
+  --clay-wash:#FBEDE9;
+  --r:14px;
+  --shadow:0 1px 2px rgba(27,36,50,.06), 0 8px 24px -12px rgba(27,36,50,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Inter",system-ui,-apple-system,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding:32px 20px 80px;
+}
+.wrap{max-width:1080px;margin:0 auto}
+
+/* ---------- masthead ---------- */
+.masthead{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:24px;flex-wrap:wrap;
+  padding-bottom:20px;margin-bottom:28px;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--till);margin:0 0 6px;
+}
+h1{
+  font-family:"Bricolage Grotesque","Inter",sans-serif;
+  font-weight:800;font-size:clamp(28px,4vw,40px);
+  letter-spacing:-.03em;margin:0;
+}
+.tally{
+  font-family:"Space Mono",monospace;font-size:12px;color:var(--ink-soft);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;white-space:nowrap;
+}
+.tally b{color:var(--ink);font-weight:700}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+
+/* ---------- form panel ---------- */
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;position:sticky;top:32px;
+}
+@media (max-width:860px){.panel{position:static}}
+.panel-head{padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.panel-head h2{
+  font-family:"Bricolage Grotesque","Inter",sans-serif;
+  font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0;
+}
+.panel-head p{margin:4px 0 0;font-size:13px;color:var(--ink-soft)}
+.panel.editing .panel-head{background:var(--amber-wash);border-bottom-color:#EDD9A3}
+.panel.editing .panel-head h2{color:var(--amber)}
+
+form{padding:22px}
+.field{margin-bottom:16px}
+label{
+  display:block;font-family:"Space Mono",monospace;font-size:11px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;
+}
+input[type=text]{
+  width:100%;padding:11px 13px;font:inherit;color:var(--ink);
+  background:#F8FAFC;border:1px solid var(--line);border-radius:9px;
+  transition:border-color .15s, background .15s, box-shadow .15s;
+}
+input[type=text]::placeholder{color:var(--ink-faint)}
+input[type=text]:focus{
+  outline:none;background:#fff;border-color:var(--till);
+  box-shadow:0 0 0 3px rgba(47,111,98,.15);
+}
+.panel.editing input[type=text]:focus{
+  border-color:var(--amber);box-shadow:0 0 0 3px rgba(181,130,12,.15);
+}
+.hint{font-size:12px;color:var(--ink-faint);margin:6px 0 0}
+
+.actions{display:flex;gap:10px;margin-top:20px}
+button{font:inherit;cursor:pointer;border-radius:9px;transition:background .15s,border-color .15s,transform .06s}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn-primary{
+  flex:1;padding:11px 16px;font-weight:600;color:#fff;
+  background:var(--till);border:1px solid var(--till-deep);
+}
+.btn-primary:hover{background:var(--till-deep)}
+.panel.editing .btn-primary{background:var(--amber);border-color:#8F6708}
+.panel.editing .btn-primary:hover{background:#8F6708}
+.btn-ghost{
+  padding:11px 16px;color:var(--ink-soft);background:transparent;border:1px solid var(--line);
+}
+.btn-ghost:hover{background:#F4F6F9;color:var(--ink)}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;position:relative}
+.search input{
+  width:100%;padding:11px 13px 11px 38px;font:inherit;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+}
+.search input:focus{outline:none;border-color:var(--till);box-shadow:0 0 0 3px rgba(47,111,98,.15)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-faint)}
+
+/* ---------- till slips ---------- */
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.slip{
+  position:relative;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px 16px 30px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  box-shadow:var(--shadow);
+  transition:border-color .15s, transform .15s;
+}
+.slip::before{ /* perforated till-roll edge */
+  content:"";position:absolute;left:13px;top:14px;bottom:14px;width:2px;
+  background:repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px);
+}
+.slip:hover{border-color:#C3CBD8;transform:translateY(-1px)}
+.slip.is-editing{border-color:var(--amber);background:var(--amber-wash)}
+.slip-main{flex:1;min-width:180px}
+.slip-name{
+  font-family:"Bricolage Grotesque","Inter",sans-serif;
+  font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0;
+}
+.slip-meta{
+  font-family:"Space Mono",monospace;font-size:12px;color:var(--ink-soft);
+  margin:3px 0 0;display:flex;gap:10px;flex-wrap:wrap;
+}
+.slip-meta span{display:inline-flex;align-items:center;gap:5px}
+.slip-meta .sep{color:var(--line)}
+.slip-id{
+  font-family:"Space Mono",monospace;font-size:11px;color:var(--ink-faint);
+  border:1px solid var(--line);border-radius:6px;padding:3px 7px;
+}
+.slip-actions{display:flex;gap:8px}
+.icon-btn{
+  width:36px;height:36px;display:grid;place-items:center;
+  background:#F8FAFC;border:1px solid var(--line);color:var(--ink-soft);
+}
+.icon-btn:hover{background:#fff;border-color:#C3CBD8;color:var(--ink)}
+.icon-btn.edit:hover{color:var(--amber);border-color:#EDD9A3;background:var(--amber-wash)}
+.icon-btn.del:hover{color:var(--clay);border-color:#EFCFC6;background:var(--clay-wash)}
+
+/* ---------- states ---------- */
+.state{
+  background:var(--card);border:1px dashed var(--line);border-radius:var(--r);
+  padding:44px 24px;text-align:center;
+}
+.state h3{font-family:"Bricolage Grotesque","Inter",sans-serif;font-size:17px;margin:0 0 4px}
+.state p{margin:0;color:var(--ink-soft);font-size:14px}
+.skel{height:74px;border-radius:var(--r);background:linear-gradient(90deg,#E6EAF0 25%,#F1F4F8 37%,#E6EAF0 63%);background-size:400% 100%;animation:sweep 1.3s ease infinite}
+@keyframes sweep{0%{background-position:100% 0}100%{background-position:0 0}}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);z-index:50;
+  display:flex;align-items:center;gap:10px;max-width:min(92vw,420px);
+  padding:12px 16px;border-radius:11px;background:var(--ink);color:#fff;
+  font-size:14px;box-shadow:0 12px 32px -8px rgba(27,36,50,.5);
+  transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s;opacity:0}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast.err{background:var(--clay)}
+#toast .dot{width:7px;height:7px;border-radius:50%;background:#6EE7B7;flex:none}
+#toast.err .dot{background:#FFD9CF}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Staff register</p>
+      <h1>Cashiers</h1>
+    </div>
+    <div class="tally"><b id="count">—</b> on the register</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- form -->
+    <aside class="panel" id="panel">
+      <div class="panel-head">
+        <h2 id="title">Add cashier</h2>
+        <p id="subtitle">New staff can sign in once saved.</p>
+      </div>
+
+      <form id="cashierForm" autocomplete="off">
+        <input type="hidden" id="cashierId">
+
+        <div class="field">
+          <label for="fullname">Full name</label>
+          <input type="text" id="fullname" placeholder="Sok Dara" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" placeholder="+855 12 345 678" required>
+        </div>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="sokdara" required>
+          <p class="hint">Used to sign in at the till.</p>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" id="btnSubmit">Save cashier</button>
+          <button type="button" class="btn-ghost" id="btnReset">Clear</button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- list -->
+    <main>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" id="search" placeholder="Search by name, phone or username">
+        </div>
+      </div>
+
+      <ul id="cashier">
+        <li class="skel"></li><li class="skel"></li><li class="skel"></li>
+      </ul>
+    </main>
+
+  </div>
+</div>
+
+<div id="toast"><span class="dot"></span><span id="toastText"></span></div>
+
+<script>
+const API = "http://localhost:8089/cashier";
+
+const listEl    = document.getElementById("cashier");
+const panel     = document.getElementById("panel");
+const titleEl   = document.getElementById("title");
+const subEl     = document.getElementById("subtitle");
+const submitBtn = document.getElementById("btnSubmit");
+const searchEl  = document.getElementById("search");
+const countEl   = document.getElementById("count");
+
+let records = [];
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(message, isError){
+  const t = document.getElementById("toast");
+  document.getElementById("toastText").textContent = message;
+  t.classList.toggle("err", !!isError);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+/* ---------- render ---------- */
+function render(){
+  const q = searchEl.value.trim().toLowerCase();
+  const rows = records.filter(v =>
+    !q || [v.fullname, v.phone, v.username].some(f => String(f ?? "").toLowerCase().includes(q))
+  );
+
+  countEl.textContent = records.length;
+
+  if (!records.length){
+    listEl.innerHTML = `<li class="state"><h3>No cashiers yet</h3><p>Add your first one with the form on the left.</p></li>`;
+    return;
+  }
+  if (!rows.length){
+    listEl.innerHTML = `<li class="state"><h3>Nothing matches “${esc(searchEl.value)}”</h3><p>Try a shorter search, or clear it to see everyone.</p></li>`;
+    return;
+  }
+
+  const editingId = document.getElementById("cashierId").value;
+
+  listEl.innerHTML = rows.map(v => `
+    <li class="slip ${String(v.id) === editingId ? "is-editing" : ""}">
+      <div class="slip-main">
+        <p class="slip-name">${esc(v.fullname)}</p>
+        <p class="slip-meta">
+          <span>@${esc(v.username)}</span>
+          <span class="sep">/</span>
+          <span>${esc(v.phone)}</span>
+        </p>
+      </div>
+      <span class="slip-id">#${esc(v.id)}</span>
+      <div class="slip-actions">
+        <button class="icon-btn edit btnEdit" data-id="${esc(v.id)}" title="Edit ${esc(v.fullname)}" aria-label="Edit ${esc(v.fullname)}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+        <button class="icon-btn del btndel" data-id="${esc(v.id)}" title="Delete ${esc(v.fullname)}" aria-label="Delete ${esc(v.fullname)}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div>
+    </li>`).join("");
+
+  listEl.querySelectorAll(".btndel").forEach(btn => {
+    btn.onclick = function(){
+      const row = records.find(r => String(r.id) === this.dataset.id);
+      if (confirm(`Delete ${row ? row.fullname : "this cashier"}? This can't be undone.`)){
+        deleteCashier(this.dataset.id);
+      }
+    };
+  });
+
+  listEl.querySelectorAll(".btnEdit").forEach(btn => {
+    btn.onclick = function(){
+      const v = records.find(r => String(r.id) === this.dataset.id);
+      if (!v) return;
+      document.getElementById("cashierId").value = v.id;
+      document.getElementById("fullname").value  = v.fullname;
+      document.getElementById("phone").value     = v.phone;
+      document.getElementById("username").value  = v.username;
+
+      panel.classList.add("editing");
+      titleEl.textContent   = "Edit cashier";
+      subEl.textContent     = `Updating ${v.fullname}.`;
+      submitBtn.textContent = "Update cashier";
+
+      render();
+      document.getElementById("fullname").focus();
+      if (window.innerWidth <= 860) panel.scrollIntoView({ behavior:"smooth", block:"start" });
+    };
+  });
+}
+
+/* ---------- form mode ---------- */
+function resetForm(){
+  document.getElementById("cashierForm").reset();
+  document.getElementById("cashierId").value = "";
+  panel.classList.remove("editing");
+  titleEl.textContent   = "Add cashier";
+  subEl.textContent     = "New staff can sign in once saved.";
+  submitBtn.textContent = "Save cashier";
+  render();
+}
+
+document.getElementById("btnReset").onclick = resetForm;
+searchEl.addEventListener("input", render);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.getElementById("cashierId").value) resetForm();
+});
+
+/* ---------- API ---------- */
+async function getData(){
+  try{
+    const res = await fetch(API);
+    const response = await res.json();
+    records = response.data || [];
+    render();
+  }catch(e){
+    console.error(e);
+    listEl.innerHTML = `<li class="state"><h3>Can't reach the server</h3><p>Check that the API is running on localhost:8089, then reload.</p></li>`;
+    countEl.textContent = "0";
+    toast("Couldn't load cashiers.", true);
+  }
+}
+
+async function createCashier(fullname, phone, username){
+  try{
+    const res = await fetch(API, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ fullname, phone, username })
+    });
+    const data = await res.json();
+    toast(data.message || "Cashier saved.");
+    resetForm();
+    getData();
+  }catch(e){ console.error(e); toast("Couldn't save the cashier.", true); }
+}
+
+async function updateCashier(fullname, phone, username, id){
+  try{
+    const res = await fetch(`${API}/${id}`, {
+      method:"PUT",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ fullname, phone, username })
+    });
+    const data = await res.json();
+    toast(data.message || "Cashier updated.");
+    resetForm();
+    getData();
+  }catch(e){ console.error(e); toast("Couldn't update the cashier.", true); }
+}
+
+async function deleteCashier(id){
+  try{
+    const res = await fetch(`${API}/${id}`, { method:"DELETE" });
+    const data = await res.json();
+    toast(data.message || "Cashier deleted.");
+    if (document.getElementById("cashierId").value === String(id)) resetForm();
+    getData();
+  }catch(e){ console.error(e); toast("Couldn't delete the cashier.", true); }
+}
+
+/* ---------- submit ---------- */
+document.getElementById("cashierForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const fullname = document.getElementById("fullname").value.trim();
+  const phone    = document.getElementById("phone").value.trim();
+  const username = document.getElementById("username").value.trim();
+  const id       = document.getElementById("cashierId").value;
+
+  if (!fullname || !phone || !username){ toast("Fill in all three fields.", true); return; }
+
+  if (id) updateCashier(fullname, phone, username, id);
+  else    createCashier(fullname, phone, username);
+});
+
+getData();
+</script>
+</body>
+</html>
