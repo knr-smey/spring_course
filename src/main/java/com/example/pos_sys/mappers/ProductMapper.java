@@ -24,9 +24,11 @@ public class ProductMapper {
         product.setProduct_name(dto.getProduct_name());
         product.setPrice(dto.getPrice());
         product.setCategory(resolveCategory(dto.getCategory_id()));
+        //product: {product_name, price, category_id}
         return product;
     }
 
+    //                       old data if found  new data update
     public void updateEntity(Product product, ProductRequestDTO dto) {
         product.setProduct_name(dto.getProduct_name());
         product.setPrice(dto.getPrice());

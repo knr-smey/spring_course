@@ -14,7 +14,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/table")
-@Tag(name = "Tables", description = "Manage dining tables")
+@Tag(name = "Tables API controller + mode + jpa", description = "Manage dining tables")
 public class TableController {
 
     private final TableRepository tableRepository;
