@@ -1,6 +1,5 @@
 package com.example.pos_sys.services;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
@@ -28,9 +27,13 @@ public class JwtService {
     }
 
     public String generateToken(Users user) {
+        // get date now
         Date now = new Date();
+
+        // calulate expired token
         Date expiry = new Date(now.getTime() + expiration);
 
+        // 
         return Jwts.builder()
                 .subject(user.getEmail())
                 .claim("id", user.getId())
