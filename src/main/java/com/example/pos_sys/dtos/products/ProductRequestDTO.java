@@ -24,4 +24,7 @@ public class ProductRequestDTO {
     @Digits(integer = 10, fraction = 2)
     private BigDecimal price;
 
+    @Size(max = 255, message = "Image must be under 255 character")
+    private String image;
+
 }

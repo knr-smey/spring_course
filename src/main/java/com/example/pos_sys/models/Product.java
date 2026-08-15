@@ -49,4 +49,13 @@ public class Product {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
+    // ជួររូបភាពផលិតផល៖ ផ្ទុក URL ឬផ្លូវឯកសាររូបភាព (អាចទទេ)
+    @Column(name = "image", length = 255)
+    private String image;
+
+    // name image
+
+    // folder image option
+    // 
+
 }

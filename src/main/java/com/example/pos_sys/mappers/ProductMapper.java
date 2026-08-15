@@ -23,8 +23,9 @@ public class ProductMapper {
         Product product = new Product();
         product.setProduct_name(dto.getProduct_name());
         product.setPrice(dto.getPrice());
+        product.setImage(dto.getImage());
         product.setCategory(resolveCategory(dto.getCategory_id()));
-        //product: {product_name, price, category_id}
+        //product: {product_name, price, image, category_id}
         return product;
     }
 
@@ -32,6 +33,7 @@ public class ProductMapper {
     public void updateEntity(Product product, ProductRequestDTO dto) {
         product.setProduct_name(dto.getProduct_name());
         product.setPrice(dto.getPrice());
+        product.setImage(dto.getImage());
         product.setCategory(resolveCategory(dto.getCategory_id()));
     }
 
@@ -40,6 +42,7 @@ public class ProductMapper {
         dto.setId(product.getId());
         dto.setProduct_name(product.getProduct_name());
         dto.setPrice(product.getPrice());
+        dto.setImage(product.getImage());
 
         Category category = product.getCategory();
         if (category != null) {

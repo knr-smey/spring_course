@@ -3,6 +3,7 @@ package com.example.pos_sys.config;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
@@ -12,6 +13,13 @@ public class WebConfig implements WebMvcConfigurer {
 
 	public WebConfig(JwtInterceptor jwtInterceptor) {
 		this.jwtInterceptor = jwtInterceptor;
+	}
+
+	@Override
+	public void addResourceHandlers(ResourceHandlerRegistry registry) {
+		// បម្រើឯកសាររូបភាពដែលបាន upload ពីថត uploads
+		registry.addResourceHandler("/uploads/**")
+				.addResourceLocations("file:uploads/");
 	}
 
 	@Override
