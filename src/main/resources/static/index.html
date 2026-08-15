@@ -177,6 +177,9 @@ button:disabled{opacity:.6;cursor:not-allowed;transform:none !important}
 .field{margin-bottom:16px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .actions{display:flex;gap:10px;margin-top:6px}
+.thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
+.image-preview{margin-top:10px;display:flex;align-items:center;gap:12px}
+.image-preview img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}
 
 /* ---------- toolbar ---------- */
 .toolbar{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
@@ -470,6 +473,18 @@ td .actions-inline{display:flex;gap:6px;justify-content:flex-end}
               <div class="field">
                 <label for="productPrice">Price ($)</label>
                 <input type="number" id="productPrice" placeholder="4.50" min="0" step="0.01" required style="width:100%">
+              </div>
+            </div>
+            <div class="field">
+              <label for="productImage">Image (optional)</label>
+              <input type="file" id="productImage" accept="image/*" style="width:100%">
+              <input type="hidden" id="productImageUrl">
+              <div id="productImagePreview" class="image-preview hidden">
+                <img id="productImageThumb" alt="Product image">
+                <div style="flex:1">
+                  <p class="hint" id="productImageName" style="margin:0 0 6px">—</p>
+                  <button type="button" class="btn-ghost btn-sm" onclick="removeProductImage()">Remove image</button>
+                </div>
               </div>
             </div>
             <div class="actions">
@@ -841,6 +856,30 @@ async function api(path, { method = "GET", body } = {}){
   return data;
 }
 
+/* ---------- file upload: multipart FormData (NOT JSON) ---------- */
+async function uploadProductImage(file){
+  const token = localStorage.getItem(TOKEN_KEY);
+  const form = new FormData();
+  form.append("file", file);
+
+  const res = await fetch(API_BASE + "/api/upload", {
+    method:"POST",
+    headers: token ? { Authorization:`Bearer ${token}` } : {},
+    body: form,
+  });
+
+  let data = {};
+  try{ data = await res.json(); }catch(_){}
+
+  // /api/upload is guarded by JwtInterceptor just like the rest of /api/**
+  if (data && data.status === "Error"){
+    if (/token|authorization/i.test(data.message || "")) forceLogout(data.message);
+    throw new Error(data.message || "Upload failed.");
+  }
+  if (!data || !data.data || !data.data.url) throw new Error("Upload failed — no URL returned.");
+  return data.data; // { url, filename }
+}
+
 /* ---------- busy-button helper: disables + labels a button while fn runs ---------- */
 async function withBusy(btn, busyText, fn){
   if (!btn) return fn();
@@ -1044,7 +1083,7 @@ function renderProducts(){
   const editingId = document.getElementById("productId").value;
   document.getElementById("productRows").innerHTML = rows.map(p => `
     <tr class="${String(p.id) === editingId ? "is-editing" : ""}">
-      <td><div class="cell-main">${esc(p.product_name)}</div></td>
+      <td><div style="display:flex;align-items:center;gap:10px">${p.image ? `<img class="thumb" src="${API_BASE}${esc(p.image)}" alt="">` : ""}<div class="cell-main">${esc(p.product_name)}</div></div></td>
       <td><span class="badge mute">${esc(p.category_name || "—")}</span></td>
       <td class="price">${money(p.price)}</td>
       <td><div class="actions-inline">
@@ -1072,9 +1111,28 @@ function renderProducts(){
 }
 document.getElementById("productSearch").addEventListener("input", renderProducts);
 
+function showProductImagePreview(url, name){
+  const preview = document.getElementById("productImagePreview");
+  const img = document.getElementById("productImageThumb");
+  if (url){
+    img.src = API_BASE + url;
+    document.getElementById("productImageName").textContent = name || "Image attached";
+    preview.classList.remove("hidden");
+  } else {
+    img.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+}
+function removeProductImage(){
+  document.getElementById("productImage").value = "";
+  document.getElementById("productImageUrl").value = "";
+  showProductImagePreview(null);
+}
+
 function resetProductForm(){
   document.getElementById("productForm").reset();
   document.getElementById("productId").value = "";
+  removeProductImage();
   document.getElementById("productPanel").classList.remove("editing");
   document.getElementById("productPanelTitle").textContent = "Add product";
   document.getElementById("productPanelSub").textContent = "New dish for the menu.";
@@ -1087,6 +1145,8 @@ function editProduct(p){
   document.getElementById("productName").value = p.product_name;
   document.getElementById("productCategory").value = p.category_id;
   document.getElementById("productPrice").value = p.price;
+  document.getElementById("productImageUrl").value = p.image || "";
+  showProductImagePreview(p.image);
   document.getElementById("productPanel").classList.add("editing");
   document.getElementById("productPanelTitle").textContent = "Edit product";
   document.getElementById("productPanelSub").textContent = `Updating ${p.product_name}.`;
@@ -1095,6 +1155,21 @@ function editProduct(p){
   document.getElementById("productName").focus();
 }
 
+document.getElementById("productImage").addEventListener("change", async function(){
+  const file = this.files && this.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) return toast("Image must be under 10 MB.", true);
+  try{
+    const up = await uploadProductImage(file);
+    document.getElementById("productImageUrl").value = up.url;
+    showProductImagePreview(up.url, up.filename);
+    toast("Image uploaded.");
+  }catch(err){
+    this.value = "";
+    toast(err.message || "Image upload failed.", true);
+  }
+});
+
 document.getElementById("productForm").addEventListener("submit", async function(e){
   e.preventDefault();
   const id = document.getElementById("productId").value;
@@ -1102,6 +1177,7 @@ document.getElementById("productForm").addEventListener("submit", async function
     product_name: document.getElementById("productName").value.trim(),
     category_id:  Number(document.getElementById("productCategory").value),
     price:        Number(document.getElementById("productPrice").value),
+    image:        document.getElementById("productImageUrl").value || null,
   };
   if (!body.product_name || !body.category_id) return toast("Fill in all fields.", true);
   await withBusy(document.getElementById("productSubmit"), id ? "Updating…" : "Saving…", async () => {
